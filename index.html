@@ -8,7 +8,7 @@
 @font-face{font-family:Kakao;src:url(KakaoBigSans-Bold.woff2);font-weight:700}
 @font-face{font-family:Kakao;src:url(KakaoBigSans-Regular.woff2)}
 @font-face{font-family:Gilroy;src:url(Gilroy-SemiBold.woff2);font-weight:600}
-@font-face{font-family:Pretendard;src:url(Pretendard-SemiBold.woff2);font-weight:600}
+@font-face{font-family:Pretendard;src:url(Pretendard-SemiBold.woff2?v=2);font-weight:600}
 *{box-sizing:border-box;margin:0}
 body{background:#fbfaf9;font-family:Kakao,sans-serif;text-align:center}
 main{display:grid;justify-items:center;align-content:center;min-height:100svh;background:linear-gradient(#fbfaf9 57.879%,#e1f7ff)}
@@ -17,7 +17,7 @@ button,input{background:white;color:black;border:none;text-align:center}
 button{cursor:pointer;touch-action:manipulation}
 #sound{position:absolute;left:23px;top:calc(8.77% - 22px);background:none;padding:12px;z-index:1}
 img{display:block}
-#sound[aria-pressed=true]{background:#dff7ff;border-radius:50%}
+#sound[aria-pressed=false]::after{content:"";position:absolute;left:11px;top:21px;width:22px;height:2px;transform:rotate(-45deg);background:#111;box-shadow:0 1px #fbfaf9}
 video{position:absolute;width:min(300px,80vw,36svh);aspect-ratio:1;left:50%;top:28.9%;transform:translate(-50%,-50%);object-fit:contain;mask-image:radial-gradient(closest-side,#000 84%,transparent)}
 header{position:absolute;top:45.85%;width:100%}
 p{font:700 20px/30px Kakao,sans-serif;background:linear-gradient(#010101,#676767);background-clip:text;color:transparent}
@@ -29,7 +29,7 @@ form button{width:199px;height:55px;border-radius:16px;font:600 20px Pretendard,
 form button:active{transform:scale(.98)}
 form button:disabled{cursor:default;color:#147394}
 output{position:absolute;top:calc(100% + 8px);font:14px system-ui;color:#983139}
-footer{position:absolute;bottom:4.5%;width:100%;font:700 15px/23px Kakao,sans-serif;color:#36c4ff}
+footer{position:absolute;bottom:4.5%;width:100%;font:600 12px/16px Pretendard,sans-serif;color:#4ec6fb}
 @media(max-height:735px){
  header{top:42%}video{top:25%;width:min(75vw,34svh)}
  form{bottom:13%;gap:12px}footer{bottom:2%}
@@ -37,23 +37,62 @@ footer{position:absolute;bottom:4.5%;width:100%;font:700 15px/23px Kakao,sans-se
 }
 </style>
 <main><article>
-<button id="sound" aria-label="영상 소리" aria-pressed="false"><img src="sound.svg" width="20" height="20" alt=""></button>
-<video muted autoplay loop playsinline src="ocean.mp4" aria-label="오션 캐릭터"></video>
+<button id="sound" aria-label="영상과 배경음 소리" aria-pressed="true"><img src="sound.svg" width="20" height="20" alt=""></button>
+<audio src="assets/audio/bgm.m4a" loop preload="auto" playsinline></audio>
+<video loop playsinline src="ocean.mp4" aria-label="오션 캐릭터"></video>
 <header><p>모두가<br>빌더가 되는 세상을<br>꿈꿉니다</p><h1>Ocean</h1></header>
 <form method="post">
 <input type="email" autocomplete="email" maxlength="254" required pattern=".+@.+[.].+" aria-label="이메일" placeholder="이메일을 남겨주세요">
 <button>베타 신청하기</button>
 <output role="status"></output>
 </form>
-<footer>1월 초중순에 베타론칭 예정입니다.</footer>
+<footer>1월 초중순에 베타론칭 예정이며,<br>지인들에게 해당 사이트를 공유해도 무관합니다.</footer>
 </article></main>
 <script>
 const video=document.querySelector('video'), sound=document.querySelector('#sound');
-sound.onclick=async()=>{
-  video.muted=!video.muted;
-  try {await video.play()} catch {video.muted=true}
-  sound.setAttribute('aria-pressed',String(!video.muted));
-};
+const bgm=document.querySelector('audio');
+const level=0.35;
+bgm.volume=level;
+// iOS may ignore media element volume. Route the backing track through a gain node there.
+let context;
+if(Math.abs(bgm.volume-level)>0.01){
+  try{
+    context=new (window.AudioContext||window.webkitAudioContext)();
+    const gain=context.createGain();
+    gain.gain.value=level;
+    context.createMediaElementSource(bgm).connect(gain).connect(context.destination);
+  }catch{context=null}
+}
+let retry=false, revision=0;
+function setSound(on){
+  const current=++revision;
+  retry=false;
+  sound.setAttribute('aria-pressed',String(on));
+  video.muted=bgm.muted=!on;
+  if(!on){
+    bgm.pause();
+    video.play().catch(()=>{});
+    return;
+  }
+  context?.resume().catch(()=>{});
+  Promise.all([video.play(),bgm.play()]).catch(()=>{
+    if(current!==revision)return;
+    setSound(false);
+    retry=true;
+  });
+}
+sound.onclick=()=>setSound(video.muted);
+function unlock(event){
+  if(retry && !sound.contains(event.target))setSound(true);
+}
+document.addEventListener('click',unlock);
+document.addEventListener('keydown',unlock);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){bgm.pause();video.pause();++revision}
+  else if(video.muted)video.play().catch(()=>{});
+  else setSound(true);
+});
+setSound(true);
 const form=document.querySelector('form'), [field,submit,statusLine]=form.elements;
 form.onsubmit=async event=>{
   event.preventDefault();
