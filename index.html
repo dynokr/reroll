@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#fbfaf9">
 <title>Ocean — 베타 신청</title>
 <style>
-@font-face{font-family:Kakao;src:url(KakaoBigSans-Bold.woff2);font-weight:700}
+@font-face{font-family:Kakao;src:url(OceanMenu.woff2);font-weight:700}
 @font-face{font-family:Kakao;src:url(KakaoBigSans-Regular.woff2)}
 @font-face{font-family:Gilroy;src:url(Gilroy-SemiBold.woff2);font-weight:600}
 @font-face{font-family:Pretendard;src:url(Pretendard-SemiBold.woff2?v=2);font-weight:600}
@@ -18,7 +18,7 @@ button{cursor:pointer;touch-action:manipulation}
 #sound{position:absolute;left:23px;top:calc(8.77% - 22px);background:none;padding:12px;z-index:1}
 img{display:block}
 #sound[aria-pressed=false]::after{content:"";position:absolute;left:11px;top:21px;width:22px;height:2px;transform:rotate(-45deg);background:#111;box-shadow:0 1px #fbfaf9}
-video{position:absolute;width:min(300px,80vw,36svh);aspect-ratio:1;left:50%;top:28.9%;transform:translate(-50%,-50%);object-fit:contain;mask-image:radial-gradient(closest-side,#000 84%,transparent)}
+article video{position:absolute;width:min(300px,80vw,36svh);aspect-ratio:1;left:50%;top:28.9%;transform:translate(-50%,-50%);object-fit:contain;mask-image:radial-gradient(closest-side,#000 84%,transparent)}
 header{position:absolute;top:45.85%;width:100%}
 p{font:700 20px/30px Kakao,sans-serif;background:linear-gradient(#010101,#676767);background-clip:text;color:transparent}
 h1{margin-top:7px;font:600 35px/42px Gilroy,sans-serif}
@@ -35,9 +35,40 @@ footer{position:absolute;bottom:4.5%;width:100%;font:600 12px/16px Pretendard,sa
  form{bottom:13%;gap:12px}footer{bottom:2%}
  p{line-height:26px}h1{margin:0}
 }
+body{overflow:hidden;overscroll-behavior:none;touch-action:pan-x pinch-zoom}
+#pages{touch-action:pan-x pinch-zoom;height:100dvh;overflow:hidden;overflow-anchor:none}
+main,.demo{height:100%;min-height:0;overflow:hidden}
+.demo{display:grid;place-items:center;background:linear-gradient(#fbfaf9 57.879%,#e1f7ff)}
+.demo video{display:block;width:min(94vw,1120px);height:72%;object-fit:contain}
+.demo video.portrait{width:min(100vw,690px);height:76%}
+.controls,nav{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(390px,100vw);height:min(844px,100dvh);z-index:3;pointer-events:none}
+.controls button,nav button{pointer-events:auto}
+#toggle{position:absolute;right:19.5px;top:calc(8.83% - 22px);width:44px;height:44px;background:none;display:grid;place-items:center}
+#toggle span{width:13px;height:2.05px;background:black;box-shadow:0 -4.79px black,0 4.79px black}
+#toggle img,#sound img+img,.open #toggle span,.open #sound img:first-child{display:none}
+.open #toggle img,.open #sound img+img{display:block}
+.open #toggle{right:20.5px}
+.open #sound{left:22px}
+#overlay{position:fixed;inset:0;background:#ffffff73;-webkit-backdrop-filter:blur(5.6px);backdrop-filter:blur(5.6px);z-index:2}
+nav{display:flex;flex-direction:column;align-items:flex-start;padding:0 min(12.82vw,50px);padding-top:min(15.4dvh,130px);gap:clamp(0px,calc(9.123dvh - 44px),33px)}
+nav button{padding:0;min-height:44px;flex:none;font:700 min(5.1283vw,20px)/30px Kakao,sans-serif;background:transparent;color:#111;text-align:left;white-space:nowrap}
+@media(hover:hover){nav button:hover{color:#128bbd}}
+@media(max-height:579px){article{transform:scale(calc(100dvh / 580px))}}
+@media(max-height:480px){.controls button{top:0!important}nav{padding-top:48px;overflow:auto;pointer-events:auto;touch-action:pan-y}}
 </style>
+<div class="controls">
+<button id="sound" aria-label="영상과 배경음 소리" aria-pressed="true"><img src="sound.svg" alt=""><img src="menu-sound.svg" alt=""></button>
+<button id="toggle" aria-label="메뉴" aria-expanded="false" aria-controls="overlay"><span></span><img src="close.svg" alt=""></button>
+</div>
+<div id="overlay" hidden><nav aria-label="영상 메뉴">
+<button>베타 신청하기</button>
+<button>공항 중고거래 앱을 만들어 줘</button>
+<button>웹 자동화 에이전트 사이트 만들어 줘</button>
+<button>사주앱을 만들어 줘</button>
+<button>마케팅 Saas 툴을 만들어 줘</button>
+</nav></div>
+<div id="pages">
 <main><article>
-<button id="sound" aria-label="영상과 배경음 소리" aria-pressed="true"><img src="sound.svg" width="20" height="20" alt=""></button>
 <audio src="assets/audio/bgm.m4a" loop preload="auto" playsinline></audio>
 <video loop playsinline src="ocean.mp4" aria-label="오션 캐릭터"></video>
 <header><p>모두가<br>빌더가 되는 세상을<br>꿈꿉니다</p><h1>Ocean</h1></header>
@@ -48,6 +79,11 @@ footer{position:absolute;bottom:4.5%;width:100%;font:600 12px/16px Pretendard,sa
 </form>
 <footer>1월 초중순에 베타론칭 예정이며,<br>지인들에게 해당 사이트를 공유해도 무관합니다.</footer>
 </article></main>
+<section class="demo" aria-label="공항 중고거래 앱을 만들어 줘" inert><video class="portrait" aria-label="공항 중고거래 앱을 만들어 줘" loop playsinline muted preload="metadata" src="Offload.mp4"></video></section>
+<section class="demo" aria-label="웹 자동화 에이전트 사이트 만들어 줘" inert><video class="wide" aria-label="웹 자동화 에이전트 사이트 만들어 줘" loop playsinline muted preload="metadata" src="Pagehand.mp4"></video></section>
+<section class="demo" aria-label="사주앱을 만들어 줘" inert><video class="portrait" aria-label="사주앱을 만들어 줘" loop playsinline muted preload="metadata" src="Palja.mp4"></video></section>
+<section class="demo" aria-label="마케팅 Saas 툴을 만들어 줘" inert><video class="wide" aria-label="마케팅 Saas 툴을 만들어 줘" loop playsinline muted preload="metadata" src="Tilbury.mp4"></video></section>
+</div>
 <script>
 const video=document.querySelector('video'), sound=document.querySelector('#sound');
 const bgm=document.querySelector('audio');
@@ -63,6 +99,7 @@ if(Math.abs(bgm.volume-level)>0.01){
     context.createMediaElementSource(bgm).connect(gain).connect(context.destination);
   }catch{context=null}
 }
+let index=0;
 let retry=false, revision=0;
 function setSound(on){
   const current=++revision;
@@ -71,11 +108,11 @@ function setSound(on){
   video.muted=bgm.muted=!on;
   if(!on){
     bgm.pause();
-    video.play().catch(()=>{});
+    if(!index)video.play().catch(()=>{});
     return;
   }
   context?.resume().catch(()=>{});
-  Promise.all([video.play(),bgm.play()]).catch(()=>{
+  Promise.all([index?null:video.play(),bgm.play()]).catch(()=>{
     if(current!==revision)return;
     setSound(false);
     retry=true;
@@ -87,10 +124,75 @@ function unlock(event){
 }
 document.addEventListener('click',unlock);
 document.addEventListener('keydown',unlock);
+const pages=document.querySelector('#pages'), panels=[...pages.children];
+const clips=panels.map(panel=>panel.querySelector('video'));
+const toggle=document.querySelector('#toggle'),overlay=document.querySelector('#overlay');
+const choices=[...overlay.querySelectorAll('button')];
+function menu(open){
+  overlay.hidden=!open;
+  document.body.classList.toggle('open',open);
+  pages.inert=open;
+  toggle.setAttribute('aria-expanded',String(open));
+  toggle.setAttribute('aria-label',open?'메뉴 닫기':'메뉴');
+  if(open)choices[index].focus({preventScroll:true});
+  else toggle.focus({preventScroll:true});
+}
+toggle.onclick=()=>menu(overlay.hidden);
+overlay.onclick=e=>{if(e.target===overlay)menu(false)};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let lockedUntil=0;
+function go(next){
+  if(next<0||next>=clips.length||next===index)return;
+  document.activeElement.blur();
+  clips[index].pause();
+  ++revision;
+  panels[index].inert=true;
+  index=next;
+  panels[index].inert=false;
+  lockedUntil=performance.now()+500;
+  pages.scrollTo({top:index*pages.clientHeight,behavior:reduced.matches?'instant':'smooth'});
+  const clip=clips[index];
+  clip.currentTime=0;
+  if(!index&&!video.muted)setSound(true);
+  else clip.play().catch(()=>{});
+}
+choices.forEach((button,i)=>button.onclick=()=>{menu(false);go(i)});
+new ResizeObserver(()=>{pages.scrollTop=index*pages.clientHeight}).observe(pages);
+let distance=0,lastWheel=-Infinity,consumed=false;
+window.addEventListener('wheel',event=>{
+  if(event.ctrlKey||!overlay.hidden||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+  event.preventDefault();
+  const now=performance.now(),dy=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?pages.clientHeight:1);
+  if(now-lastWheel>155||dy*distance<0){distance=0;consumed=false}
+  lastWheel=now;
+  if(now<lockedUntil||consumed)return;
+  distance+=dy;
+  if(Math.abs(distance)>=48){consumed=true;go(index+Math.sign(distance))}
+},{passive:false});
+let start;
+pages.addEventListener('touchstart',e=>{
+  start=e.touches.length===1&&performance.now()>=lockedUntil?e.touches[0]:null;
+},{passive:true});
+pages.addEventListener('touchmove',e=>{
+  if(!start||e.touches.length!==1)return;
+  const dy=start.clientY-e.touches[0].clientY;
+  if(Math.abs(dy)>=Math.min(60,innerHeight*.08)&&Math.abs(dy)>Math.abs(start.clientX-e.touches[0].clientX)){
+    start=null;
+    go(index+Math.sign(dy));
+  }
+},{passive:true});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!overlay.hidden){menu(false);return}
+  if(!overlay.hidden||e.target.matches('input')||e.metaKey||e.altKey||e.ctrlKey)return;
+  const target={PageDown:index+1,ArrowDown:index+1,PageUp:index-1,ArrowUp:index-1,Home:0,End:clips.length-1}[e.key];
+  if(target!==undefined){e.preventDefault();if(!e.repeat)go(target)}
+});
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){bgm.pause();video.pause();++revision}
-  else if(video.muted)video.play().catch(()=>{});
-  else setSound(true);
+  if(document.hidden){bgm.pause();clips[index].pause();++revision}
+  else{
+    if(!video.muted)setSound(true);
+    if(index||video.muted)clips[index].play().catch(()=>{});
+  }
 });
 setSound(true);
 const form=document.querySelector('form'), [field,submit,statusLine]=form.elements;
