@@ -38,8 +38,9 @@ footer{position:absolute;bottom:4.5%;width:100%;font:600 12px/16px Pretendard,sa
 body{overflow:hidden;overscroll-behavior:none;touch-action:pan-x pinch-zoom}
 #pages{touch-action:pan-x pinch-zoom;height:100dvh;overflow:hidden;overflow-anchor:none}
 main,.demo{height:100%;min-height:0;overflow:hidden}
-.demo{display:grid;place-items:center;background:linear-gradient(#fbfaf9 57.879%,#e1f7ff)}
-.demo video{display:block;width:min(94vw,1120px);height:72%;object-fit:contain}
+.demo{position:relative;--title-y:calc(max(0px,50dvh - 422px) + min(8.77dvh,74px) + 23px);display:grid;place-items:center;background:linear-gradient(#fbfaf9 57.879%,#e1f7ff)}
+.demo h2{position:absolute;top:var(--title-y);left:calc(50% - min(50vw,195px) + min(8.72vw,34px));font:700 min(5.4vw,20px)/30px Kakao,sans-serif;color:#111;text-align:left}
+.demo video{max-height:calc(100% - 2 * (var(--title-y) + 42px));display:block;width:min(94vw,1120px);height:72%;object-fit:contain}
 .demo video.portrait{width:min(100vw,690px);height:76%}
 .controls,nav{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(390px,100vw);height:min(844px,100dvh);z-index:3;pointer-events:none}
 .controls button,nav button{pointer-events:auto}
@@ -54,7 +55,7 @@ nav{display:flex;flex-direction:column;align-items:flex-start;padding:0 min(12.8
 nav button{padding:0;min-height:44px;flex:none;font:700 min(5.1283vw,20px)/30px Kakao,sans-serif;background:transparent;color:#111;text-align:left;white-space:nowrap}
 @media(hover:hover){nav button:hover{color:#128bbd}}
 @media(max-height:579px){article{transform:scale(calc(100dvh / 580px))}}
-@media(max-height:480px){.controls button{top:0!important}nav{padding-top:48px;overflow:auto;pointer-events:auto;touch-action:pan-y}}
+@media(max-height:480px){.demo{--title-y:44px}.demo video{max-height:calc(100% - 96px);transform:translateY(36px)}.controls button{top:0!important}nav{padding-top:48px;overflow:auto;pointer-events:auto;touch-action:pan-y}}
 </style>
 <div class="controls">
 <button id="sound" aria-label="영상과 배경음 소리" aria-pressed="true"><img src="sound.svg" alt=""><img src="menu-sound.svg" alt=""></button>
@@ -79,10 +80,10 @@ nav button{padding:0;min-height:44px;flex:none;font:700 min(5.1283vw,20px)/30px 
 </form>
 <footer>1월 초중순에 베타론칭 예정이며,<br>지인들에게 해당 사이트를 공유해도 무관합니다.</footer>
 </article></main>
-<section class="demo" aria-label="공항 중고거래 앱을 만들어 줘" inert><video class="portrait" aria-label="공항 중고거래 앱을 만들어 줘" loop playsinline muted preload="metadata" src="Offload.mp4"></video></section>
-<section class="demo" aria-label="웹 자동화 에이전트 사이트 만들어 줘" inert><video class="wide" aria-label="웹 자동화 에이전트 사이트 만들어 줘" loop playsinline muted preload="metadata" src="Pagehand.mp4"></video></section>
-<section class="demo" aria-label="사주앱을 만들어 줘" inert><video class="portrait" aria-label="사주앱을 만들어 줘" loop playsinline muted preload="metadata" src="Palja.mp4"></video></section>
-<section class="demo" aria-label="마케팅 Saas 툴을 만들어 줘" inert><video class="wide" aria-label="마케팅 Saas 툴을 만들어 줘" loop playsinline muted preload="metadata" src="Tilbury.mp4"></video></section>
+<section class="demo" aria-label="공항 중고거래 앱을 만들어 줘" inert><h2>공항 중고거래 앱을 만들어 줘</h2><video class="portrait" aria-label="공항 중고거래 앱을 만들어 줘" loop playsinline muted preload="metadata" src="Offload.mp4"></video></section>
+<section class="demo" aria-label="웹 자동화 에이전트 사이트 만들어 줘" inert><h2>웹 자동화 에이전트 사이트 만들어 줘</h2><video class="wide" aria-label="웹 자동화 에이전트 사이트 만들어 줘" loop playsinline muted preload="metadata" src="Pagehand.mp4"></video></section>
+<section class="demo" aria-label="사주앱을 만들어 줘" inert><h2>사주앱을 만들어 줘</h2><video class="portrait" aria-label="사주앱을 만들어 줘" loop playsinline muted preload="metadata" src="Palja.mp4"></video></section>
+<section class="demo" aria-label="마케팅 Saas 툴을 만들어 줘" inert><h2>마케팅 Saas 툴을 만들어 줘</h2><video class="wide" aria-label="마케팅 Saas 툴을 만들어 줘" loop playsinline muted preload="metadata" src="Tilbury.mp4"></video></section>
 </div>
 <script>
 const video=document.querySelector('video'), sound=document.querySelector('#sound');
@@ -100,9 +101,10 @@ if(Math.abs(bgm.volume-level)>0.01){
   }catch{context=null}
 }
 let index=0;
-let retry=false, revision=0;
+let soundEnabled=true, retry=false, revision=0;
 function setSound(on){
   const current=++revision;
+  soundEnabled=on;
   retry=false;
   sound.setAttribute('aria-pressed',String(on));
   video.muted=bgm.muted=!on;
@@ -114,14 +116,21 @@ function setSound(on){
   context?.resume().catch(()=>{});
   Promise.all([index?null:video.play(),bgm.play()]).catch(()=>{
     if(current!==revision)return;
-    setSound(false);
+    // A browser autoplay restriction should not change the visitor's sound preference.
     retry=true;
+    video.muted=true;
+    bgm.pause();
+    if(!index)video.play().catch(()=>{});
   });
 }
-sound.onclick=()=>setSound(video.muted);
+sound.onclick=()=>setSound(retry || !soundEnabled);
 function unlock(event){
-  if(retry && !sound.contains(event.target))setSound(true);
+  if(!soundEnabled || sound.contains(event.target))return;
+  if(context?.state==='suspended')context.resume().catch(()=>{});
+  if(retry || bgm.paused)setSound(true);
 }
+document.addEventListener('touchend',unlock,{passive:true});
+document.addEventListener('pointerup',unlock);
 document.addEventListener('click',unlock);
 document.addEventListener('keydown',unlock);
 const pages=document.querySelector('#pages'), panels=[...pages.children];
@@ -153,7 +162,7 @@ function go(next){
   pages.scrollTo({top:index*pages.clientHeight,behavior:reduced.matches?'instant':'smooth'});
   const clip=clips[index];
   clip.currentTime=0;
-  if(!index&&!video.muted)setSound(true);
+  if(!index&&soundEnabled)setSound(true);
   else clip.play().catch(()=>{});
 }
 choices.forEach((button,i)=>button.onclick=()=>{menu(false);go(i)});
@@ -190,8 +199,8 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){bgm.pause();clips[index].pause();++revision}
   else{
-    if(!video.muted)setSound(true);
-    if(index||video.muted)clips[index].play().catch(()=>{});
+    if(soundEnabled)setSound(true);
+    if(index||!soundEnabled)clips[index].play().catch(()=>{});
   }
 });
 setSound(true);
